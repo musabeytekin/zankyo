@@ -52,6 +52,13 @@ const AU = {
   gong(v = .5) { [98, 147.5, 203, 271, 366, 489].forEach((f, i) => this.tone({ f0: f, f1: f * .985, d: 4 / (1 + i * .3), v: v / (1.6 + i), rev: .8 })); },
   roar() { for (let i = 0; i < 4; i++) this.tone({ f0: 90 + i * 13, f1: 45 + i * 5, type: 'sawtooth', a: .1, d: 1.1, v: .16, rev: .6 }); this.noise({ type: 'lowpass', f0: 1200, f1: 150, a: .08, d: 1.2, v: .6, rev: .5 }); },
   thunder() { this.noise({ type: 'lowpass', f0: 2600, f1: 60, d: 1.8, v: .8, rev: .6 }); this.tone({ f0: 60, f1: 26, d: 1.3, v: .7 }); },
+  kunai() { this.noise({ f0: 2200, f1: 6400, q: 2.4, a: .01, d: .13, v: .3 }); this.tone({ f0: 2100, f1: 2900, d: .09, v: .04 }); },
+  flash() { this.noise({ f0: 6000, f1: 400, q: 1, d: .24, v: .4, rev: .3 }); this.tone({ f0: 1500, f1: 220, d: .2, v: .16, rev: .4 }); this.tone({ f0: 90, f1: 40, d: .2, v: .5 }); },
+  gun() { this.noise({ type: 'lowpass', f0: 6000, f1: 200, d: .5, v: 1, rev: .6 }); this.tone({ f0: 150, f1: 34, d: .3, v: .9 }); },
+  spirit() { [523, 622, 784].forEach((f, i) => this.tone({ f0: f, f1: f * 1.5, a: .05, d: .5, v: .045, rev: .8, t: this.ctx && this.ctx.currentTime + i * .05 })); },
+  coin() { const f = pick([1318, 1568, 1760]); this.tone({ f0: f, d: .12, v: .05, rev: .2 }); this.tone({ f0: f * 1.5, d: .2, v: .035, rev: .2, t: this.ctx && this.ctx.currentTime + .04 }); },
+  hoof(v = .6) { this.tone({ f0: 140, f1: 52, d: .07, v: v * .5 }); this.noise({ type: 'lowpass', f0: 900, f1: 160, d: .06, v: v * .4 }); },
+  grind() { this.noise({ f0: 3800, f1: 5200, q: 6, a: .01, d: .1, v: .4, rev: .2 }); this.tone({ f0: rand(900, 1200), d: .09, v: .06, type: 'triangle' }); },
   ui(hi) { this.koto(hi ? 7 : 3, .25, 0, 440); },
   taiko(v, hi, t, bus) { this.tone({ f0: hi ? 190 : 105, f1: hi ? 90 : 44, g: .09, d: hi ? .2 : .5, v, t, bus: bus || this.mus, rev: .25 }); this.noise({ type: 'lowpass', f0: hi ? 2200 : 900, f1: 200, d: .05, v: v * .6, t, bus: bus || this.mus }); },
   // Karplus–Strong string, rendered once per pitch

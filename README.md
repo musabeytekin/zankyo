@@ -2,19 +2,44 @@
 
 **[Play it in your browser](https://musabeytekin.github.io/zankyo/)**
 
-Open `index.html` in any modern browser. No build step or install.
+A side-on samurai action game. Open `index.html` in any modern browser. No build step or install.
 
 | Input | Action |
 |---|---|
 | A / D | Move |
 | W / Space | Jump, double jump |
-| J / left click | Four-cut chain (also in the air) |
-| K | Rising cut; hold and release for an iai strike; plunge in the air |
+| J / left click | Your weapon's chain (also in the air) |
+| K | Rising cut; hold and release for a charged strike; plunge in the air |
 | L / right click | Guard; tap at impact to deflect |
 | Shift | Dash; a last-instant dodge slows time |
+| U / F | Throw a kunai; press again to flash step to whoever it struck |
 | I / Q | Zanshin, when Echo is full |
 | Esc | Pause |
 
-Gamepad and touch are supported. Progress is stored in the browser's local storage.
+Gamepad and touch are supported. Progress is stored in the browser's local storage, and a road can be continued later.
 
-`js/core.js` input and save · `audio.js` synthesised sound and music · `gfx.js` WebGL post-processing, camera, particles · `figure.js` skeletal characters · `stages.js` scenery and waves · `fighters.js` attacks, player, enemies · `game.js` combat rules, cinematics, flow · `ui.js` menus and loop
+## What's on the road
+
+- Five roads and five masters, then a sixth road for those who have finished once.
+- After the first fight on each road you choose your way: marked warriors, wandering duelists, a hundred-cut battle in silhouette, shrines and a trader.
+- A night ride on horseback between roads.
+- Four weapons: katana, nodachi, twin blades and naginata.
+- 40 arts from common to legendary, with pacts and pairs that combine.
+- Blade clashes that lead to blade locks.
+- Trials: a daily omen, an endless vigil, all five masters against the clock, and a dojo.
+- Vows that raise the difficulty and the reward, and deeds that unlock outfits.
+
+## Files
+
+| File | Holds |
+|---|---|
+| `js/core.js` | Input, saving, helpers |
+| `js/audio.js` | Synthesised sound and music |
+| `js/gfx.js` | WebGL post-processing, camera, particles |
+| `js/figure.js` | Skeletal characters and horses |
+| `js/stages.js` | Scenery |
+| `js/arts.js` | Weapons, arts, vows, deeds, outfits |
+| `js/fighters.js` | Attacks, player, enemies |
+| `js/game.js` | Combat rules, cinematics, drawing |
+| `js/roads.js` | Road flow, encounters, the ride, trials, checkpoints |
+| `js/ui.js` | Menus, HUD, main loop |

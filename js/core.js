@@ -22,7 +22,7 @@ function* wait(t, f) { let e = 0; while (e < t) { const d = yield; e += d; if (f
 // ───────── save ─────────
 const SAVE_KEY = 'zankyo-save-1';
 const Save = {
-  d: { honor: 0, best: 0, bestStage: 0, wins: 0, runs: 0, kills: 0, reflex: 0, perm: { vit: 0, edge: 0, echo: 0, calm: 0, fate: 0 }, blades: ['moon'], blade: 'moon', seen: {}, diff: 1, vol: .8, mus: .7, shake: 1 },
+  d: { honor: 0, best: 0, bestStage: 0, wins: 0, runs: 0, kills: 0, reflex: 0, perm: { vit: 0, edge: 0, echo: 0, calm: 0, fate: 0 }, blades: ['moon'], blade: 'moon', arms: ['katana'], arm: 'katana', fits: ['indigo'], fit: 'indigo', vows: [], s: {}, deeds: {}, won: [], run: null, vigil: 0, rush: 0, daily: { day: '', best: 0 }, seen: {}, diff: 1, vol: .8, mus: .7, shake: 1 },
   load() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) { const p = { ...this.d.perm, ...s.perm }; Object.assign(this.d, s); this.d.perm = p; } } catch (e) { /* storage unavailable: play without saving */ } },
   save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.d)); } catch (e) { /* ignore */ } },
 };
@@ -32,7 +32,7 @@ Save.load();
 const KEYMAP = {
   KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'jump', Space: 'jump', ArrowUp: 'jump', KeyS: 'down', ArrowDown: 'down',
   KeyJ: 'atk', KeyZ: 'atk', KeyK: 'heavy', KeyX: 'heavy', KeyE: 'heavy', KeyL: 'guard', KeyC: 'guard', ShiftLeft: 'dash', ShiftRight: 'dash', KeyV: 'dash',
-  KeyI: 'ult', KeyQ: 'ult', KeyR: 'ult', Escape: 'pause', KeyP: 'pause', Enter: 'ok',
+  KeyU: 'kunai', KeyF: 'kunai', KeyI: 'ult', KeyQ: 'ult', KeyR: 'ult', Escape: 'pause', KeyP: 'pause', Enter: 'ok',
 };
 const Input = {
   src: {}, down: {}, buf: {}, now: 0, pad: {}, any: 0, touch: false,
@@ -51,7 +51,7 @@ const Input = {
     const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(g => g && g.connected) : null;
     if (!gp) return;
     const b = i => !!(gp.buttons[i] && gp.buttons[i].pressed), x = gp.axes[0] || 0, y = gp.axes[1] || 0;
-    const m = { left: b(14) || x < -.4, right: b(15) || x > .4, down: b(13) || y > .6, up: b(12) || y < -.6, jump: b(0), atk: b(2), heavy: b(3), guard: b(4) || b(6), dash: b(1) || b(7), ult: b(5), pause: b(9), ok: b(0) };
+    const m = { left: b(14) || x < -.4, right: b(15) || x > .4, down: b(13) || y > .6, up: b(12) || y < -.6, jump: b(0), atk: b(2), heavy: b(3), guard: b(4), kunai: b(6), dash: b(1) || b(7), ult: b(5), pause: b(9), ok: b(0) };
     for (const k in m) if (m[k] !== this.pad[k]) { this.pad[k] = m[k]; this.set(k, m[k], 'pad'); if (m[k]) UI.nav(k); }
   },
 };

@@ -5,7 +5,7 @@ const mkCanvas = (w, h) => { const c = document.createElement('canvas'); c.width
 const sceneCv = mkCanvas(1280, 720), glowCv = mkCanvas(1280, 720), snapCv = mkCanvas(1280, 720);
 const C = sceneCv.getContext('2d', { alpha: false }), L = glowCv.getContext('2d', { alpha: false }), SN = snapCv.getContext('2d', { alpha: false });
 
-const post = { ca: 0, sat: 1, vig: 1, flash: 0, fr: 1, fg: 1, fb: 1, haze: 0, rb: 0, trans: 1, red: 0, dark: 0, box: 0, shocks: [] };
+const post = { ca: 0, sat: 1, vig: 1, flash: 0, fr: 1, fg: 1, fb: 1, haze: 0, rb: 0, trans: 1, red: 0, dark: 0, box: 0, ray: 0, shocks: [] };
 const GLX = {
   gl: null,
   init() {
@@ -14,7 +14,9 @@ const GLX = {
     const prog = fs => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, 'precision highp float;varying vec2 v;' + fs]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); } gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[a] = gl.getUniformLocation(p, a); } return { p, u }; };
     this.blur = prog(`uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,v).rgb*.227;
       c+=(texture2D(t,v+d*1.385).rgb+texture2D(t,v-d*1.385).rgb)*.316;c+=(texture2D(t,v+d*3.231).rgb+texture2D(t,v-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}`);
-    this.comp = prog(`uniform sampler2D S,G,B1,B2,P;uniform vec2 R;uniform float T,ca,sat,vig,flash,haze,rb,trans,red,dark,box;uniform vec3 fc,tint;uniform vec4 sh[4];
+    // light shafts: smear the bright sky away from the sun or moon, so silhouettes cast shadow through it
+    this.shaft = prog(`uniform sampler2D t;uniform vec2 o;void main(){vec3 c=vec3(0.);vec2 u=v,d=(o-v)/22.;float w=1.;for(int i=0;i<22;i++){c+=max(texture2D(t,u).rgb-.58,0.)*w;u+=d;w*=.93;}gl_FragColor=vec4(c*.1,1.);}`);
+    this.comp = prog(`uniform sampler2D S,G,B1,B2,P,Y;uniform vec2 R;uniform float ray,T,ca,sat,vig,flash,haze,rb,trans,red,dark,box;uniform vec3 fc,tint;uniform vec4 sh[4];
       float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
       float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
       float fbm(vec2 p){float a=.5,r=0.;for(int i=0;i<5;i++){r+=a*n(p);p=p*2.03+7.1;a*=.5;}return r;}
@@ -25,7 +27,7 @@ const GLX = {
         vec2 q=u-.5;vec3 c;
         if(rb>.003){c=vec3(0.);for(int i=0;i<10;i++){float k=1.-rb*float(i)*.02;c+=vec3(smp(.5+q*k*(1.+ca*.02)).r,smp(.5+q*k).g,smp(.5+q*k*(1.-ca*.02)).b);}c*=.1;}
         else{vec2 o=q*(.0012+ca*.022);c=vec3(smp(u+o).r,smp(u).g,smp(u-o).b);}
-        c+=texture2D(B1,u).rgb*.85+texture2D(B2,u).rgb*1.05;
+        c+=texture2D(B1,u).rgb*.85+texture2D(B2,u).rgb*1.05;if(ray>.01)c+=texture2D(Y,u).rgb*ray;
         float l=dot(c,vec3(.3,.59,.11));float rd=smoothstep(.12,.45,c.r-max(c.g,c.b))*red;c=mix(vec3(l),c,max(sat,rd));c*=mix(1.,.52+rd*.8,dark);
         c*=tint;c=c*(1.+c*.22)/(1.+c*.24);c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),.32);
         float vg=smoothstep(1.25,.35,length(q*vec2(1.25,1.15))*vig);c*=mix(.3,1.,vg);
@@ -37,13 +39,13 @@ const GLX = {
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     const tex = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, x] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, x); return t; };
     this.S = tex(); this.G = tex(); this.P = tex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, null);
-    this.rt = [0, 1, 2, 3].map(() => ({ t: tex(), f: gl.createFramebuffer() }));
+    this.rt = [0, 1, 2, 3, 4].map(() => ({ t: tex(), f: gl.createFramebuffer() }));
     view.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; }); view.addEventListener('webglcontextrestored', () => location.reload());
     this.size();
   },
   size() {
     const gl = this.gl; if (!gl) return;
-    this.rt.forEach((r, i) => { const s = i < 2 ? 4 : 10; r.w = Math.ceil(view.width / s); r.h = Math.ceil(view.height / s); gl.bindTexture(gl.TEXTURE_2D, r.t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, r.w, r.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, r.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, r.t, 0); });
+    this.rt.forEach((r, i) => { const s = i < 2 || i > 3 ? 4 : 10; r.w = Math.ceil(view.width / s); r.h = Math.ceil(view.height / s); gl.bindTexture(gl.TEXTURE_2D, r.t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, r.w, r.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, r.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, r.t, 0); });
   },
   up(t, cv) { const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, cv); },
   pass(src, dst, dx, dy) { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, dst.f); gl.viewport(0, 0, dst.w, dst.h); gl.bindTexture(gl.TEXTURE_2D, src); gl.uniform2f(this.blur.u.d, dx, dy); gl.drawArrays(gl.TRIANGLES, 0, 3); },
@@ -54,9 +56,10 @@ const GLX = {
     gl.activeTexture(gl.TEXTURE0); this.up(this.S, sceneCv); this.up(this.G, glowCv); gl.useProgram(this.blur.p); const [a, b, c, d] = this.rt;
     this.pass(this.G, a, 1.2 / a.w, 0); this.pass(a.t, b, 0, 1.2 / a.h); this.pass(b.t, a, 1.6 / a.w, 0); this.pass(a.t, b, 0, 1.6 / a.h);
     this.pass(b.t, c, 1.5 / c.w, 0); this.pass(c.t, d, 0, 1.5 / c.h); this.pass(d.t, c, 2 / c.w, 0); this.pass(c.t, d, 0, 2 / c.h);
+    if (post.ray > .01 && G.stageDef.orb) { const o = G.stageDef.orb, y = this.rt[4], q = this.shaft; gl.useProgram(q.p); gl.uniform1i(q.u.t, 0); gl.uniform2f(q.u.o, o.x - cam.x * .012 / W, 1 - (o.y - (cam.y + 200) * .15) / H); gl.bindFramebuffer(gl.FRAMEBUFFER, y.f); gl.viewport(0, 0, y.w, y.h); gl.bindTexture(gl.TEXTURE_2D, this.S); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, view.width, view.height); const { p, u } = this.comp; gl.useProgram(p);
-    [this.S, this.G, b.t, d.t, this.P].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u[['S', 'G', 'B1', 'B2', 'P'][i]], i); });
-    gl.uniform2f(u.R, view.width, view.height); gl.uniform1f(u.T, T % 100); for (const k of ['ca', 'sat', 'vig', 'flash', 'haze', 'rb', 'trans', 'red', 'dark', 'box']) gl.uniform1f(u[k], post[k]);
+    [this.S, this.G, b.t, d.t, this.P, this.rt[4].t].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u[['S', 'G', 'B1', 'B2', 'P', 'Y'][i]], i); });
+    gl.uniform2f(u.R, view.width, view.height); gl.uniform1f(u.T, T % 100); for (const k of ['ca', 'sat', 'vig', 'flash', 'haze', 'rb', 'trans', 'red', 'dark', 'box', 'ray']) gl.uniform1f(u[k], post[k]);
     gl.uniform3f(u.fc, post.fr, post.fg, post.fb); gl.uniform3f(u.tint, ...tint);
     const s = new Float32Array(16); post.shocks.slice(-4).forEach((q, i) => { const [x, y] = toScreen(q.x, q.y); s.set([x / W, 1 - y / H, q.r, q.s], i * 4); }); gl.uniform4fv(u.sh, s); gl.drawArrays(gl.TRIANGLES, 0, 3);
   },
@@ -92,7 +95,7 @@ function dot(c, x, y, r, col, a = 1, ry) { if (a <= 0) return; c.globalAlpha = M
 
 // ───────── particles & effects ─────────
 const FX = {
-  p: [], fx: [], decals: [], weather: [], ghosts: [],
+  bloodCol: null, p: [], fx: [], decals: [], weather: [], ghosts: [],
   clear() { this.p.length = this.fx.length = this.decals.length = this.ghosts.length = 0; },
   add(o) { if (this.p.length > 900) this.p.shift(); o.t = 0; this.p.push(o); return o; },
   sparks(x, y, n, col = '#ffc76b', dir = 0, spd = 700, spread = 2.4) { for (let i = 0; i < n; i++) { const a = dir + rand(-spread, spread) * .5 - .35, v = rand(.25, 1) * spd; this.add({ k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 1100, l: rand(.18, .6), c: col, w: rand(1.2, 2.8), dr: 2.2 }); } },
@@ -122,7 +125,7 @@ const FX = {
       const k = 1 - p.t / p.l;
       if (p.k === 'spark') { g.strokeStyle = p.c; g.globalAlpha = Math.min(1, k * 1.6); g.lineWidth = p.w * k + .3; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * .028, p.y - p.vy * .028); g.stroke(); }
       else if (p.k === 'ember') dot(g, p.x, p.y, p.w * 2.4, p.c, k);
-      else if (p.k === 'blood') { const v = Math.hypot(p.vx, p.vy) || 1, nx = -p.vy / v * p.w * .5, ny = p.vx / v * p.w * .5, m = Math.min(.03, 34 / v); c.fillStyle = p.c; c.beginPath(); c.arc(p.x, p.y, p.w * .5, 0, TAU); c.fill(); c.beginPath(); c.moveTo(p.x + nx, p.y + ny); c.lineTo(p.x - p.vx * m, p.y - p.vy * m); c.lineTo(p.x - nx, p.y - ny); c.fill(); }
+      else if (p.k === 'blood') { const v = Math.hypot(p.vx, p.vy) || 1, nx = -p.vy / v * p.w * .5, ny = p.vx / v * p.w * .5, m = Math.min(.03, 34 / v); c.fillStyle = this.bloodCol || p.c; c.beginPath(); c.arc(p.x, p.y, p.w * .5, 0, TAU); c.fill(); c.beginPath(); c.moveTo(p.x + nx, p.y + ny); c.lineTo(p.x - p.vx * m, p.y - p.vy * m); c.lineTo(p.x - nx, p.y - ny); c.fill(); }
       else if (p.k === 'dust') dot(c, p.x, p.y, p.w * (1.6 - k * .7), p.c, k * (p.al || .5));
       else if (p.k === 'leaf') { c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.scale(1, .35 + .3 * Math.sin(p.a * 2)); c.fillStyle = p.c; c.globalAlpha = Math.min(1, k * 2); c.beginPath(); c.ellipse(0, 0, p.w, p.w * .5, 0, 0, TAU); c.fill(); c.restore(); }
     }
@@ -133,6 +136,8 @@ const FX = {
       else if (f.k === 'star') { const r = f.r * (k < .25 ? k * 4 : q * 1.33); g.save(); g.translate(f.x, f.y); g.rotate(f.a); g.fillStyle = f.c; for (const [a, b] of [[r, r * .055], [r * .055, r * .62]]) { g.beginPath(); g.moveTo(-a, 0); g.quadraticCurveTo(0, 0, 0, -b); g.quadraticCurveTo(0, 0, a, 0); g.quadraticCurveTo(0, 0, 0, b); g.quadraticCurveTo(0, 0, -a, 0); g.fill(); g.beginPath(); g.ellipse(0, 0, a, b * .5, 0, 0, TAU); g.fill(); } g.restore(); dot(g, f.x, f.y, r * .7, f.c, q * .8); }
       else if (f.k === 'line') { if (f.t < 0) { const h = clamp((f.t + f.hold) / .05); this.lens(g, f.x, f.y, lerp(f.x, f.x2, h), lerp(f.y, f.y2, h), f.w * .4, f.c, .95); } else { this.lens(g, f.x, f.y, f.x2, f.y2, f.w * q * q * 2.4, f.c, q); this.lens(g, f.x, f.y, f.x2, f.y2, f.w * q, '#fff', q); } }
       else if (f.k === 'cres') this.drawCres(g, f, k);
+      else if (f.k === 'drag') { // a dragon of light, coiling upward
+        const hd = E.out(clamp(k * 1.5)), tl = clamp(k * 1.7 - .62); for (let i = 0; i <= 54; i++) { const u = lerp(tl, hd, i / 54), a = u * 13, w = (6 + 26 * Math.sin(Math.PI * i / 54)) * (.7 + .3 * q), x = f.x + Math.sin(a) * (86 - u * 30) * f.d, y = f.y - u * 640; dot(g, x, y, w * 1.7, f.c, .5 * Math.min(1, q * 2)); dot(g, x, y, w * .55, '#fff', .8 * Math.min(1, q * 2)); if (i % 6 === 0) this.lens(g, x, y, x + Math.cos(a) * 46, y + 30, 5, f.c, .7 * q); } g.globalAlpha = 1; const a = hd * 13, x = f.x + Math.sin(a) * (86 - hd * 30) * f.d, y = f.y - hd * 640; for (const s of [-1, 1]) this.lens(g, x, y, x + s * 60, y + 54, 9, '#fff', q); }
       else if (f.k === 'bolt') { g.strokeStyle = f.c; for (const [w, a] of [[f.w * 3, .3], [f.w, .9]]) { g.lineWidth = w * q; g.globalAlpha = a * q; g.beginPath(); f.pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); } dot(g, f.x, f.y, 120 * q, f.c, q); }
       else if (f.k === 'kanji') { const s = k < .15 ? 1.9 - k * 6 : 1, x = f.glow ? g : c; x.save(); x.translate(f.x, f.y); x.scale(s, s); x.globalAlpha = Math.min(1, q * 2.4) * (k < .08 ? k * 12 : 1); x.font = `${f.w}px "Yuji Boku","Noto Serif CJK JP",serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = f.c; x.fillText(f.ch, 0, 0); x.restore(); }
     }
