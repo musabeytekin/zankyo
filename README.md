@@ -16,7 +16,7 @@ A side-on samurai action game. Open `index.html` in any modern browser. No build
 | I / Q | Zanshin, when Echo is full |
 | Esc | Pause |
 
-Gamepad and touch are supported. Progress is stored in the browser's local storage, and a road can be continued later.
+Playable in English and Turkish: switch at the top right of the title screen or in Settings. Gamepad and touch are supported. Progress is stored in the browser's local storage, and a road can be continued later.
 
 ## What's on the road
 
@@ -34,6 +34,7 @@ Gamepad and touch are supported. Progress is stored in the browser's local stora
 | File | Holds |
 |---|---|
 | `js/core.js` | Input, saving, helpers |
+| `js/lang.js` | Turkish text and the language switch |
 | `js/audio.js` | Synthesised sound and music |
 | `js/gfx.js` | WebGL post-processing, camera, particles |
 | `js/figure.js` | Skeletal characters and horses |

@@ -6,7 +6,7 @@
 <meta name="claude:search" content="A side-on samurai action game played in the browser. Deflect blades, break posture, perform cinematic executions and duel five bosses across painted, moonlit stages, choosing new sword arts each run. Ink-and-silhouette look with synthesised drums and koto; similar in spirit to Sekiro-style deflect combat and roguelite brawlers.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700&family=Yuji+Boku&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700&family=Libre+Caslon+Text:wght@400;700&family=Yuji+Boku&display=swap">
 <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
@@ -28,13 +28,13 @@
 <section class="panel" id="title">
   <div class="logo"><div class="jp" aria-hidden="true">残響</div><div><h1>Zankyō</h1><p>Echo of the Blade</p></div></div>
   <nav><button data-a="cont" id="cont" hidden>Continue <em id="contt"></em></button><button class="main" data-a="play" data-first>Draw your sword</button><button data-a="trials">Trials</button><button data-a="shrine">Shrine <em><span id="hon1">0</span> honor</em></button><button data-a="deeds">Deeds</button><button data-a="how">The way of the blade</button><button data-a="opts">Settings</button></nav>
-  <div id="diff" role="group" aria-label="Difficulty"></div><p id="tstats"></p>
+  <div id="diff" role="group" aria-label="Difficulty"></div><div class="lang" role="group" aria-label="Language"></div><p id="tstats"></p>
 </section>
 <section class="panel sheet" id="how"><h2>The way of the blade</h2>
   <div class="keys">
-    <p><kbd>A</kbd> <kbd>D</kbd> move, <kbd>W</kbd> or <kbd>Space</kbd> jump (twice)</p><p><kbd>J</kbd> or left click: four-cut chain, also in the air</p><p><kbd>K</kbd>: rising cut. Hold, then release: charged strike. In the air: plunge</p><p><kbd>U</kbd> or <kbd>F</kbd>: throw a kunai. Press again to flash step to whoever it struck</p><p><kbd>L</kbd> or right click: guard. Tap at the moment of impact to deflect</p><p><kbd>Shift</kbd>: dash. Slip a blow at the last instant and time slows</p><p><kbd>I</kbd> or <kbd>Q</kbd>: Zanshin, when Echo is full</p>
+    <p data-h><kbd>A</kbd> <kbd>D</kbd> move, <kbd>W</kbd> or <kbd>Space</kbd> jump (twice)</p><p data-h><kbd>J</kbd> or left click: four-cut chain, also in the air</p><p data-h><kbd>K</kbd>: rising cut. Hold, then release: charged strike. In the air: plunge</p><p data-h><kbd>U</kbd> or <kbd>F</kbd>: throw a kunai. Press again to flash step to whoever it struck</p><p data-h><kbd>L</kbd> or right click: guard. Tap at the moment of impact to deflect</p><p data-h><kbd>Shift</kbd>: dash. Slip a blow at the last instant and time slows</p><p data-h><kbd>I</kbd> or <kbd>Q</kbd>: Zanshin, when Echo is full</p>
   </div>
-  <p>Every foe has <b>posture</b>. Deflect and press until it breaks, then cut beside them to execute. Attacks marked <b class="r">危</b> cannot be deflected: dash through, or jump the low ones. Strike at the same instant as a foe and the blades clash.</p><p>After the first fight on each road, choose your way: marked warriors, wandering duelists, shrines and traders each pay differently.</p><p>Vary your moves to raise your style. Style multiplies score, and score becomes honor for the shrine. Gamepads work too.</p>
+  <p data-h>Every foe has <b>posture</b>. Deflect and press until it breaks, then cut beside them to execute. Attacks marked <b class="r">危</b> cannot be deflected: dash through, or jump the low ones. Strike at the same instant as a foe and the blades clash.</p><p data-h>After the first fight on each road, choose your way: marked warriors, wandering duelists, shrines and traders each pay differently.</p><p data-h>Vary your moves to raise your style. Style multiplies score, and score becomes honor for the shrine. Gamepads work too.</p>
   <button data-a="back" data-first>Return</button></section>
 <section class="panel sheet" id="load"><h2>Before the road <em><span id="hon3">0</span> honor</em></h2><button class="setout" data-a="go" data-first>Set out</button><h3>Weapon</h3><div id="wpns"></div><h3>Outfit</h3><div id="fits"></div><h3>Vows</h3><p>Each vow makes the road harder and its honor richer.</p><div id="vows"></div><button data-a="back">Return</button></section>
 <section class="panel sheet" id="trials"><h2>Trials</h2><div class="trials">
@@ -45,11 +45,11 @@
 <section class="panel sheet" id="deeds"><h2>Deeds <em id="dcount"></em></h2><ul id="dlist"></ul><button data-a="back" data-first>Return</button></section>
 <section class="panel mid" id="fork"><h2 id="ct"></h2><p id="cs"></p><div id="copts"></div></section>
 <section class="panel sheet" id="shrine"><h2>Shrine <em><span id="hon2">0</span> honor</em></h2><div id="perms"></div><h3>Blade spirit</h3><div id="blades"></div><button data-a="back">Return</button></section>
-<section class="panel sheet" id="opts"><h2>Settings</h2><label>Volume <input type="range" id="svol" min="0" max="100"></label><label>Music <input type="range" id="smus" min="0" max="100"></label><label>Screen shake <input type="range" id="sshk" min="0" max="100"></label><button data-a="full">Toggle full screen</button><button data-a="back" data-first>Return</button></section>
+<section class="panel sheet" id="opts"><h2>Settings</h2><label>Volume <input type="range" id="svol" min="0" max="100"></label><label>Music <input type="range" id="smus" min="0" max="100"></label><label>Screen shake <input type="range" id="sshk" min="0" max="100"></label><div class="lrow"><span>Language</span><div class="lang" role="group" aria-label="Language"></div></div><button data-a="full">Toggle full screen</button><button data-a="back" data-first>Return</button></section>
 <section class="panel mid" id="pause"><div class="big">間</div><h2>Paused</h2><nav><button class="main" data-a="resume" data-first>Return to the fight</button><button data-a="how">The way of the blade</button><button data-a="opts">Settings</button><button data-a="title">Abandon the road</button></nav></section>
 <section class="panel mid" id="upgrade"><h2>Choose an art</h2><div id="cards"></div><button id="reroll" hidden></button></section>
 <section class="panel mid" id="dead"><div class="big r">死</div><p id="drec"></p><dl id="dstats"></dl><p class="hon" id="dhonor"></p><nav class="row"><button class="main" data-a="again" data-first>Rise again</button><button data-a="title">Return to the lake</button></nav></section>
 <section class="panel mid" id="victory"><div class="big g">勝</div><h2 id="vh"></h2><p id="vp"></p><dl id="vstats"></dl><nav class="row"><button class="main" data-a="walk" id="walk" data-first>Walk on, stronger foes await</button><button data-a="home" id="home">Lay down the sword</button></nav></section>
-<script src="js/core.js"></script><script src="js/audio.js"></script><script src="js/gfx.js"></script><script src="js/figure.js"></script><script src="js/stages.js"></script><script src="js/arts.js"></script><script src="js/fighters.js"></script><script src="js/game.js"></script><script src="js/roads.js"></script><script src="js/ui.js"></script>
+<script src="js/core.js"></script><script src="js/lang.js"></script><script src="js/audio.js"></script><script src="js/gfx.js"></script><script src="js/figure.js"></script><script src="js/stages.js"></script><script src="js/arts.js"></script><script src="js/fighters.js"></script><script src="js/game.js"></script><script src="js/roads.js"></script><script src="js/ui.js"></script>
 </body>
 </html>

@@ -158,7 +158,7 @@ Object.assign(G, {
   *battle(gate, gs, elite) {
     const p = this.player; UI.go(true); while (p.x < gate - 80 || this.cg) yield; UI.go(false); this.lock = [gate - 760, gate + 760]; this.fight = true; AU.wantInten = 1; let q = 0; const mk = elite || this.vow('horde');
     for (let g = 0; g < gs.length; g++) {
-      this.lastWave = g === gs.length - 1; const lead = mk && this.lastWave ? gs[g].findIndex(k => !FOE[k].ranged) : -1; for (const [j, k] of gs[g].entries()) { const e = this.spawn(k, q++, j === lead ? pick(Object.keys(ELITE)) : undefined); if (e.elite) { AU.roar(); UI.verdict(ELITE[e.elite][1] + ' foe', 'Marked with ' + ELITE[e.elite][0]); } if (k === 'archer') this.once('arrow', 'Deflect an arrow to send it back to its owner'); if (k === 'teppo') this.once('gun', 'The red line turns <b>white</b> just before the shot. Deflect it, or be elsewhere'); yield* wait(.28); }
+      this.lastWave = g === gs.length - 1; const lead = mk && this.lastWave ? gs[g].findIndex(k => !FOE[k].ranged) : -1; for (const [j, k] of gs[g].entries()) { const e = this.spawn(k, q++, j === lead ? pick(Object.keys(ELITE)) : undefined); if (e.elite) { AU.roar(); UI.verdict(T('{0} foe', T(ELITE[e.elite][1])), T('Marked with {0}', ELITE[e.elite][0])); } if (k === 'archer') this.once('arrow', 'Deflect an arrow to send it back to its owner'); if (k === 'teppo') this.once('gun', 'The red line turns <b>white</b> just before the shot. Deflect it, or be elsewhere'); yield* wait(.28); }
       if (!this.stage && !g && gate < 900) this.once('parry', 'A <b>white glint</b> means a blade is coming. Tap <kbd>L</kbd> on the strike to deflect'); while (this.enemies.filter(e => !e.dead).length > (this.lastWave ? 0 : 1)) yield;
     } yield* this.calm(gate);
   },
@@ -177,7 +177,7 @@ Object.assign(G, {
   },
   *shop() {
     const st = 1 + this.stage * .12 + this.cyc * .5, arts = this.rollArts(3, 1).map(a => ({ a, c: Math.round(PRICE[a.r] * st / 5) * 5 })), items = [...arts, { n: 'Warm sake', k: '酒', d: 'Restore 45% of your health.', c: Math.round(45 * st / 5) * 5, f: () => this.heal(this.player.maxHp * .45) }, { n: 'Fortune slip', k: '運', d: 'One more chance to draw arts again.', c: 30, f: () => this.rerolls++ }];
-    for (; ;) { const r = yield* this.ask({ t: 'The lantern trader', sub: `You carry ${Math.floor(this.mon)} 文`, row: 1, o: [...items.map(q => ({ k: q.a ? q.a.k : q.k, n: q.a ? q.a.n : q.n, d: q.a ? q.a.d : q.d, s: q.sold ? 'Sold' : `${q.c} 文`, r: q.a && q.a.r, off: q.sold || this.mon < q.c })), { n: 'Walk on', leave: 1 }] }); const q = items[r]; if (!q) return; this.mon -= q.c; q.sold = 1; AU.coin(); if (q.a) this.takeArt(q.a); else { q.f(); AU.gong(.3); } }
+    for (; ;) { const r = yield* this.ask({ t: 'The lantern trader', sub: T('You carry {0} 文', Math.floor(this.mon)), row: 1, o: [...items.map(q => ({ k: q.a ? q.a.k : q.k, n: q.a ? q.a.n : q.n, d: q.a ? q.a.d : q.d, s: q.sold ? 'Sold' : `${q.c} 文`, r: q.a && q.a.r, off: q.sold || this.mon < q.c })), { n: 'Walk on', leave: 1 }] }); const q = items[r]; if (!q) return; this.mon -= q.c; q.sold = 1; AU.coin(); if (q.a) this.takeArt(q.a); else { q.f(); AU.gong(.3); } }
   },
   *wayside() {
     const p = this.player, r = yield* this.ask({ t: 'An old shrine', sub: 'The candle has not gone out', o: [{ k: '水', n: 'Drink', d: 'Restore half of your health.', s: 'Healing' }, { k: '祈', n: 'Pray', d: 'Raise maximum health by 15 and fill your Echo.', s: 'Strength' }, { k: '血', n: 'Bleed on the stone', d: 'Give a third of your health for a legendary art.', s: 'A bargain' }] });
@@ -187,7 +187,7 @@ Object.assign(G, {
     const p = this.player; UI.go(true); while (p.x < gate - 80 || this.cg) yield; UI.go(false); const goal = [34, 40, 46, 52, 60][Math.min(4, this.stage)]; this.lock = [gate - 900, gate + 900]; this.silN = goal;
     yield* this.trans(() => { this.sil = 1; FX.clear(); FX.bloodCol = '#0a0406'; AU.gong(.9); }); UI.flashKanji('百', 1.2); UI.hint('Every blow kills. <b>Do not stop.</b>', 4); this.fight = true; AU.wantInten = 2; const k0 = this.n.kills; let nx = .5, q = 0;
     while (this.n.kills - k0 < goal) { const d = yield, left = goal - (this.n.kills - k0), al = this.enemies.filter(e => !e.dead).length; this.silN = left; nx -= d; if (nx < 0 && al < Math.min(12, left)) { nx = .16; const e = this.spawn(pick(['ronin', 'ronin', 'ash', 'ninja']), q++); e.fodder = 1; e.dmg *= .5; e.cd = rand(.2, .9); e.def = { ...e.def, guard: 0, evade: 0, spd: e.def.spd * 1.35 }; } }
-    this.silN = 0; this.slowmo(.15, 1); AU.gong(1); this.stat('hund'); this.score(1200); this.mon += 40; yield* wait(1.3); while (this.cg) yield; yield* this.trans(() => { this.sil = 0; FX.bloodCol = null; this.enemies = []; FX.clear(); }); UI.verdict('The field is silent', `${goal} fell`); yield* this.calm(gate, 16);
+    this.silN = 0; this.slowmo(.15, 1); AU.gong(1); this.stat('hund'); this.score(1200); this.mon += 40; yield* wait(1.3); while (this.cg) yield; yield* this.trans(() => { this.sil = 0; FX.bloodCol = null; this.enemies = []; FX.clear(); }); UI.verdict('The field is silent', T('{0} fell', goal)); yield* this.calm(gate, 16);
   },
   // a named opponent: standoff, fight, final cut
   *master(kind, bx) {
@@ -201,7 +201,7 @@ Object.assign(G, {
       if (i < 5) {
         yield* this.battle(760, this.waves(i, 0)); if (first) this.once('kun', 'Throw a kunai with <kbd>U</kbd>, then press again to appear beside whoever it struck'); yield* this.encounter(i === 4 ? 'hundred' : yield* this.fork(i), 2210); yield* this.battle(3660, this.waves(i, 2)); this.heal(9); yield* this.master(S.boss, 5350);
       } else { this.lock = [-600, 3200]; UI.go(true); while (p.x < 700) yield; UI.verdict('Every cut leaves an echo', ''); while (p.x < 1500) yield; UI.verdict('This is where they gather', ''); yield* this.master('zan', 2600); }
-      UI.verdict(S.kanji + ' — cleansed', FOE[S.boss].name + ' has fallen'); this.heal(p.maxHp * .35); if (this.pts > Save.d.best && this.kind === 'road') Save.d.best = this.pts; Save.d.bestStage = Math.max(Save.d.bestStage, this.cyc * 5 + i + 1); yield* wait(2);
+      UI.verdict(`${S.kanji} — ${T('cleansed')}`, T('{0} has fallen', T(FOE[S.boss].name))); this.heal(p.maxHp * .35); if (this.pts > Save.d.best && this.kind === 'road') Save.d.best = this.pts; Save.d.bestStage = Math.max(Save.d.bestStage, this.cyc * 5 + i + 1); yield* wait(2);
       const sixth = i === 4 && (Save.d.wins > 0 || this.cyc > 0); if (i === 4) { Save.d.wins++; if (!Save.d.won.includes(p.kitId)) Save.d.won.push(p.kitId); } if (i === 5) this.stat('sixth'); Save.save();
       if (i === 5 || i === 4 && !sixth) { this.control = false; this.noControl = true; this.bank(); if (this.kind === 'road') { Save.d.run = null; Save.save(); } UI.victory(i === 5 ? 'sixth' : 'road'); AU.gong(.8); while (!this.go) yield; const go = this.go; this.go = null; if (go === 'title') { yield* this.trans(() => this.title()); return; } this.cyc++; i = -1; }
       yield* this.choose(1); if (i === 1) { yield* this.leave(); yield* this.nightRide(); const n = i + 1; yield* this.trans(() => this.dismount(n)); continue; }
@@ -234,14 +234,14 @@ Object.assign(G, {
     const p = this.player; let arena = this.stage; yield* this.arrive();
     for (let w = 1; ; w++) {
       if (w > 1 && w % 5 === 1) { yield* this.leave(); arena = pick([0, 1, 2, 3, 4].filter(q => q !== arena)); yield* this.trans(() => { this.stage = arena; this.arena(arena); }); yield* this.arrive(); }
-      this.cyc = Math.floor(w / 12); this.stage = Math.min(4, Math.floor(w / 2.4)); this.level(); UI.verdict(`Wave ${w}`, w % 5 === 0 ? 'Someone has come for you' : 'The moon does not set'); const gate = Math.max(300, p.x + 80); this.lock = [gate - 760, gate + 1500];
+      this.cyc = Math.floor(w / 12); this.stage = Math.min(4, Math.floor(w / 2.4)); this.level(); UI.verdict(T('Wave {0}', w), w % 5 === 0 ? 'Someone has come for you' : 'The moon does not set'); const gate = Math.max(300, p.x + 80); this.lock = [gate - 760, gate + 1500];
       if (w % 5 === 0) { yield* this.master(w % 10 ? pick(DUELISTS) : pick(['crow', 'enma', 'yuki', 'kage']), gate + 700); this.heal(p.maxHp * .3); } else yield* this.battle(gate, this.waves(this.stage, w % 3), w % 5 === 3);
       if (w > Save.d.vigil) Save.d.vigil = w; this.held = w; Save.save(); if (w % 2 === 0 || w % 5 === 0) yield* this.choose(w % 5 ? .3 : 1.6);
     }
   },
   *rush() {
     const p = this.player; yield* this.arrive(); for (let k = 0; k < 3; k++) yield* this.choose(1);
-    for (let i = 0; i < 5; i++) { yield* this.master(STAGES[i].boss, 1300); this.heal(p.maxHp * .5); if (i === 4) break; UI.verdict(`${5 - i - 1} remain`, FOE[STAGES[i].boss].name + ' has fallen'); yield* wait(1.4); yield* this.choose(1.4); yield* this.leave(); const n = i + 1; yield* this.trans(() => this.load(n)); yield* this.arrive(); }
+    for (let i = 0; i < 5; i++) { yield* this.master(STAGES[i].boss, 1300); this.heal(p.maxHp * .5); if (i === 4) break; UI.verdict(T('{0} remain', 5 - i - 1), T('{0} has fallen', T(FOE[STAGES[i].boss].name))); yield* wait(1.4); yield* this.choose(1.4); yield* this.leave(); const n = i + 1; yield* this.trans(() => this.load(n)); yield* this.arrive(); }
     const t = Math.round(this.time); this.record = !Save.d.rush || t < Save.d.rush; if (this.record) Save.d.rush = t; this.control = false; this.noControl = true; this.bank(); UI.victory('rush'); while (!this.go) yield; this.go = null; yield* this.trans(() => this.title());
   },
   *dojo() {

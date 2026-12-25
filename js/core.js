@@ -22,7 +22,7 @@ function* wait(t, f) { let e = 0; while (e < t) { const d = yield; e += d; if (f
 // ───────── save ─────────
 const SAVE_KEY = 'zankyo-save-1';
 const Save = {
-  d: { honor: 0, best: 0, bestStage: 0, wins: 0, runs: 0, kills: 0, reflex: 0, perm: { vit: 0, edge: 0, echo: 0, calm: 0, fate: 0 }, blades: ['moon'], blade: 'moon', arms: ['katana'], arm: 'katana', fits: ['indigo'], fit: 'indigo', vows: [], s: {}, deeds: {}, won: [], run: null, vigil: 0, rush: 0, daily: { day: '', best: 0 }, seen: {}, diff: 1, vol: .8, mus: .7, shake: 1 },
+  d: { honor: 0, best: 0, bestStage: 0, wins: 0, runs: 0, kills: 0, reflex: 0, perm: { vit: 0, edge: 0, echo: 0, calm: 0, fate: 0 }, blades: ['moon'], blade: 'moon', arms: ['katana'], arm: 'katana', fits: ['indigo'], fit: 'indigo', vows: [], s: {}, deeds: {}, won: [], run: null, vigil: 0, rush: 0, daily: { day: '', best: 0 }, seen: {}, lang: '', diff: 1, vol: .8, mus: .7, shake: 1 },
   load() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) { const p = { ...this.d.perm, ...s.perm }; Object.assign(this.d, s); this.d.perm = p; } } catch (e) { /* storage unavailable: play without saving */ } },
   save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.d)); } catch (e) { /* ignore */ } },
 };
