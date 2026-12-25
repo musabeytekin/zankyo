@@ -44,3 +44,6 @@ Playable in English and Turkish: switch at the top right of the title screen or 
 | `js/game.js` | Combat rules, cinematics, drawing |
 | `js/roads.js` | Road flow, encounters, the ride, trials, checkpoints |
 | `js/ui.js` | Menus, HUD, main loop |
+| `stamp.py` | Version tags for the files above |
+
+Before publishing a change, run `python3 stamp.py`. It updates the version tags in `index.html`, so a player's browser always loads files that belong together.
